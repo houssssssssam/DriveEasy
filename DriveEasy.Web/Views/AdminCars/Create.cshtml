@@ -1,0 +1,11 @@
+@model Car
+@{
+    ViewData["Title"] = "Ajouter une voiture";
+}
+<a asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Parc automobile</a>
+<h2 class="fw-bold my-3">Ajouter une voiture</h2>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
+    <partial name="_CarForm" model="Model" />
+    <div class="mt-4"><button class="btn btn-warning fw-bold">Enregistrer</button></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

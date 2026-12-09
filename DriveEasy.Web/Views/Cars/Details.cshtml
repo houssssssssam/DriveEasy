@@ -1,0 +1,142 @@
+@model Car
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.Model}";
+}
+
+<a asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Retour au catalogue</a>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        @{
+            var photos = Model.Images.OrderBy(i => i.SortOrder).Select(i => i.Url).ToList();
+            if (!photos.Any()) photos.Add(Model.ImageOrPlaceholder());
+        }
+        <div id="carPhotos" class="carousel slide shadow-sm rounded-3 overflow-hidden" data-bs-ride="false">
+            <div class="carousel-inner">
+                @for (var i = 0; i < photos.Count; i++)
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <img src="@photos[i]" class="car-detail-img d-block" alt="@Model.Brand @Model.Model" />
+                    </div>
+                }
+            </div>
+            @if (photos.Count > 1)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#carPhotos" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carPhotos" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            }
+        </div>
+        @if (photos.Count > 1)
+        {
+            <div class="d-flex gap-2 mt-2">
+                @for (var i = 0; i < photos.Count; i++)
+                {
+                    <img src="@photos[i]" class="thumb-lg" data-bs-target="#carPhotos" data-bs-slide-to="@i" alt="" />
+                }
+            </div>
+        }
+
+        <h5 class="fw-bold mt-4"><i class="bi bi-calendar3"></i> Disponibilités</h5>
+        <p class="small text-muted mb-2"><span class="badge bg-danger">&nbsp;</span> Périodes déjà réservées</p>
+        <div id="calendar" class="card card-body shadow-sm"></div>
+    </div>
+
+    <div class="col-lg-5">
+        <h2 class="fw-bold">@Model.Brand @Model.Model</h2>
+        <p class="text-muted">@Model.Year · @Model.Category.DisplayName()</p>
+
+        <table class="table table-sm">
+            <tr><th class="text-muted fw-normal">Carburant</th><td>@Model.Fuel.DisplayName()</td></tr>
+            <tr><th class="text-muted fw-normal">Boîte de vitesses</th><td>@Model.Transmission.DisplayName()</td></tr>
+            <tr><th class="text-muted fw-normal">Places</th><td>@Model.Seats</td></tr>
+            <tr><th class="text-muted fw-normal">Immatriculation</th><td>@Model.PlateNumber</td></tr>
+        </table>
+
+        @if (User.IsInRole(DbSeeder.AdminRole))
+        {
+            <div class="card shadow-sm border-warning">
+                <div class="card-body">
+                    <div class="mb-2"><span class="fs-3 fw-bold">@Model.PricePerDay.Money()</span> <span class="text-muted">/ jour</span></div>
+                    <p class="text-muted small mb-3"><i class="bi bi-info-circle"></i> Vous êtes connecté en administrateur : la réservation est réservée aux clients.</p>
+                    <a asp-controller="AdminCars" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dark"><i class="bi bi-pencil"></i> Modifier cette voiture</a>
+                </div>
+            </div>
+        }
+        else
+        {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="mb-3"><span class="fs-3 fw-bold">@Model.PricePerDay.Money()</span> <span class="text-muted">/ jour</span></div>
+                <form asp-controller="Reservations" asp-action="Create" method="get">
+                    <input type="hidden" name="carId" value="@Model.Id" />
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted">Départ</label>
+                            <input type="date" name="start" id="start" class="form-control" value="@ViewBag.Start" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted">Retour</label>
+                            <input type="date" name="end" id="end" class="form-control" value="@ViewBag.End" />
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between my-3">
+                        <span class="text-muted" id="days"></span>
+                        <span class="fw-bold fs-5" id="total"></span>
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-warning fw-bold">Réserver cette voiture</button>
+                    </div>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <p class="small text-muted text-center mt-2 mb-0">Vous devrez vous connecter pour finaliser.</p>
+                    }
+                </form>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script>
+        const price = @Model.PricePerDay.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const booked = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Booked));
+
+        function updateTotal() {
+            if (!document.getElementById('start')) return;
+            const s = new Date(document.getElementById('start').value);
+            const e = new Date(document.getElementById('end').value);
+            const days = Math.round((e - s) / 86400000);
+            if (days > 0) {
+                document.getElementById('days').textContent = days + ' jour(s)';
+                document.getElementById('total').textContent = (days * price).toLocaleString('fr-FR') + ' DH';
+            } else {
+                document.getElementById('days').textContent = 'Dates invalides';
+                document.getElementById('total').textContent = '';
+            }
+        }
+        if (document.getElementById('start')) {
+            document.getElementById('start').addEventListener('change', updateTotal);
+            document.getElementById('end').addEventListener('change', updateTotal);
+            updateTotal();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+                initialView: 'dayGridMonth',
+                locale: 'fr',
+                firstDay: 1,
+                height: 'auto',
+                headerToolbar: { left: 'prev', center: 'title', right: 'next' },
+                buttonText: { today: "Aujourd'hui" },
+                events: booked.map(b => ({ start: b.start, end: b.end, display: 'background', color: '#dc3545' }))
+            });
+            calendar.render();
+        });
+    </script>
+}

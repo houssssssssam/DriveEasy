@@ -42,6 +42,7 @@ public class Car
     public decimal PricePerDay { get; set; }
 
     [MaxLength(300)]
+    // Photo principale (copie de la première image, pour l'affichage rapide)
     [Display(Name = "Photo")]
     public string? ImageUrl { get; set; }
 
@@ -49,4 +50,6 @@ public class Car
     public bool IsActive { get; set; } = true;
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+
+    public ICollection<CarImage> Images { get; set; } = new List<CarImage>();
 }

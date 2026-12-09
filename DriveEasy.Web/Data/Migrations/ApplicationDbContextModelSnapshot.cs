@@ -161,6 +161,32 @@ namespace DriveEasy.Web.Data.Migrations
                     b.ToTable("Cars");
                 });
 
+            modelBuilder.Entity("DriveEasy.Web.Models.CarImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId");
+
+                    b.ToTable("CarImages");
+                });
+
             modelBuilder.Entity("DriveEasy.Web.Models.Reservation", b =>
                 {
                     b.Property<int>("Id")
@@ -346,6 +372,17 @@ namespace DriveEasy.Web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DriveEasy.Web.Models.CarImage", b =>
+                {
+                    b.HasOne("DriveEasy.Web.Models.Car", "Car")
+                        .WithMany("Images")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Car");
+                });
+
             modelBuilder.Entity("DriveEasy.Web.Models.Reservation", b =>
                 {
                     b.HasOne("DriveEasy.Web.Models.Car", "Car")
@@ -423,6 +460,8 @@ namespace DriveEasy.Web.Data.Migrations
 
             modelBuilder.Entity("DriveEasy.Web.Models.Car", b =>
                 {
+                    b.Navigation("Images");
+
                     b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618

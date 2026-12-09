@@ -1,27 +1,30 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using DriveEasy.Web.Data;
 using DriveEasy.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DriveEasy.Web.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly ApplicationDbContext _db;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(ApplicationDbContext db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        _logger = logger;
+        var featured = await _db.Cars
+            .Where(c => c.IsActive)
+            .OrderByDescending(c => c.Reservations.Count)
+            .Take(6)
+            .ToListAsync();
+
+        ViewBag.CarsCount = await _db.Cars.CountAsync(c => c.IsActive);
+        return View(featured);
     }
 
-    public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+    public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

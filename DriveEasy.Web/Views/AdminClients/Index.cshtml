@@ -1,0 +1,29 @@
+@model List<ClientRowViewModel>
+@{
+    ViewData["Title"] = "Clients";
+}
+<h2 class="fw-bold mb-4">Clients <span class="badge bg-secondary fs-6">@Model.Count</span></h2>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>CIN</th><th>N° permis</th><th>Réservations</th><th>Total dépensé</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><b>@(c.User.FullName ?? "-")</b></td>
+                    <td>@c.User.Email</td>
+                    <td>@(c.User.PhoneNumber ?? "-")</td>
+                    <td>@(c.User.Cin ?? "-")</td>
+                    <td>@(c.User.DrivingLicenseNumber ?? "-")</td>
+                    <td>@c.ReservationsCount</td>
+                    <td>@c.TotalSpent.Money()</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

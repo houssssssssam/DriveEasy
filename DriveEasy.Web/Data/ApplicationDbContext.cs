@@ -13,6 +13,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Car> Cars => Set<Car>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<CarImage> CarImages => Set<CarImage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -26,6 +27,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             car.Property(c => c.Category).HasConversion<string>().HasMaxLength(20);
             car.Property(c => c.Fuel).HasConversion<string>().HasMaxLength(20);
             car.Property(c => c.Transmission).HasConversion<string>().HasMaxLength(20);
+        });
+
+        builder.Entity<CarImage>(img =>
+        {
+            img.HasOne(i => i.Car)
+               .WithMany(c => c.Images)
+               .HasForeignKey(i => i.CarId)
+               .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<Reservation>(res =>

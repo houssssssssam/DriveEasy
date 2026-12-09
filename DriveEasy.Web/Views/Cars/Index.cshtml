@@ -1,0 +1,64 @@
+@model CarSearchViewModel
+@{
+    ViewData["Title"] = "Nos voitures";
+    var start = Model.Start?.ToString("yyyy-MM-dd");
+    var end = Model.End?.ToString("yyyy-MM-dd");
+}
+
+<h2 class="fw-bold mb-4">Nos voitures</h2>
+
+<form method="get" class="card card-body shadow-sm mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Départ</label>
+            <input type="date" name="Start" value="@start" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Retour</label>
+            <input type="date" name="End" value="@end" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Catégorie</label>
+            <select asp-for="Category" asp-items="Html.GetEnumSelectList<CarCategory>()" class="form-select"><option value="">Toutes</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Carburant</label>
+            <select asp-for="Fuel" asp-items="Html.GetEnumSelectList<FuelType>()" class="form-select"><option value="">Tous</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted">Boîte</label>
+            <select asp-for="Transmission" asp-items="Html.GetEnumSelectList<TransmissionType>()" class="form-select"><option value="">Toutes</option></select>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small text-muted">Max DH</label>
+            <input asp-for="MaxPrice" type="number" min="0" step="50" class="form-control" />
+        </div>
+        <div class="col-md-1 d-grid">
+            <button class="btn btn-dark"><i class="bi bi-funnel"></i></button>
+        </div>
+    </div>
+</form>
+
+@if (Model.HasDates)
+{
+    <p class="text-muted"><i class="bi bi-info-circle"></i>
+        @Model.Cars.Count voiture(s) disponible(s) du <b>@Model.Start!.Value.FrDate()</b> au <b>@Model.End!.Value.FrDate()</b>.
+        <a asp-action="Index">Effacer les dates</a></p>
+}
+
+@if (!Model.Cars.Any())
+{
+    <div class="alert alert-light border text-center py-5">
+        <i class="bi bi-emoji-frown fs-1"></i>
+        <p class="mt-2 mb-0">Aucune voiture ne correspond à votre recherche.</p>
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var car in Model.Cars)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <partial name="_CarCard" model="car" view-data='new ViewDataDictionary(ViewData) { { "Start", start }, { "End", end } }' />
+        </div>
+    }
+</div>

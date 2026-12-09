@@ -1,0 +1,90 @@
+@model ReservationCreateViewModel
+@{
+    ViewData["Title"] = "Réserver";
+    var car = Model.Car!;
+}
+
+<h2 class="fw-bold mb-4">Finaliser la réservation</h2>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post" class="card card-body shadow-sm">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="CarId" />
+
+            <h6 class="fw-bold"><i class="bi bi-calendar-range"></i> Période</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="StartDate" class="form-label"></label>
+                    <input asp-for="StartDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="StartDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="EndDate" class="form-label"></label>
+                    <input asp-for="EndDate" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <h6 class="fw-bold"><i class="bi bi-person-vcard"></i> Informations du conducteur</h6>
+            <p class="small text-muted">Elles apparaîtront sur le contrat de location.</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Cin" class="form-label"></label>
+                    <input asp-for="Cin" class="form-control" />
+                    <span asp-validation-for="Cin" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DrivingLicenseNumber" class="form-label"></label>
+                    <input asp-for="DrivingLicenseNumber" class="form-control" />
+                    <span asp-validation-for="DrivingLicenseNumber" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-grid mt-4">
+                <button class="btn btn-warning btn-lg fw-bold">Confirmer la demande</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <img src="@car.ImageOrPlaceholder()" class="card-img-top" style="height:170px;object-fit:cover" alt="" />
+            <div class="card-body">
+                <h5 class="fw-bold">@car.Brand @car.Model</h5>
+                <p class="text-muted small">@car.Category.DisplayName() · @car.Fuel.DisplayName() · @car.Transmission.DisplayName()</p>
+                <div class="d-flex justify-content-between"><span>Prix / jour</span><span>@car.PricePerDay.Money()</span></div>
+                <div class="d-flex justify-content-between"><span>Durée</span><span id="days">-</span></div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span id="total">-</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const price = @car.PricePerDay.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const startInput = document.getElementById('StartDate');
+        const endInput = document.getElementById('EndDate');
+        function updateTotal() {
+            const days = Math.round((new Date(endInput.value) - new Date(startInput.value)) / 86400000);
+            document.getElementById('days').textContent = days > 0 ? days + ' jour(s)' : '-';
+            document.getElementById('total').textContent = days > 0 ? (days * price).toLocaleString('fr-FR') + ' DH' : '-';
+        }
+        startInput.addEventListener('change', updateTotal);
+        endInput.addEventListener('change', updateTotal);
+        updateTotal();
+    </script>
+}

@@ -1,8 +1,57 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model List<Car>
+@{
+    ViewData["Title"] = "Accueil";
+    var tomorrow = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+    var later = DateTime.Today.AddDays(4).ToString("yyyy-MM-dd");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <h1 class="display-5 fw-bold">Louez la voiture qu'il vous faut, en quelques clics.</h1>
+            <p class="lead text-white-50 mt-3">
+                @ViewBag.CarsCount véhicules disponibles à Rabat. Réservation en ligne, contrat immédiat, aucune paperasse.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <form class="search-box shadow" asp-controller="Cars" asp-action="Index" method="get">
+                <h6 class="fw-bold mb-3"><i class="bi bi-search"></i> Trouver une voiture disponible</h6>
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <label class="form-label small text-muted">Départ</label>
+                        <input type="date" name="Start" class="form-control" value="@tomorrow" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small text-muted">Retour</label>
+                        <input type="date" name="End" class="form-control" value="@later" />
+                    </div>
+                    <div class="col-12">
+                        <select name="Category" class="form-select" asp-items="Html.GetEnumSelectList<CarCategory>()">
+                            <option value="">Toutes les catégories</option>
+                        </select>
+                    </div>
+                    <div class="col-12 d-grid">
+                        <button class="btn btn-warning fw-bold">Voir les voitures disponibles</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="row text-center g-3 mb-5">
+    <div class="col-md-4"><i class="bi bi-calendar2-check fs-1 text-warning"></i><h6 class="mt-2 fw-bold">Disponibilité en temps réel</h6><p class="text-muted small">Seules les voitures libres sur vos dates sont proposées.</p></div>
+    <div class="col-md-4"><i class="bi bi-file-earmark-pdf fs-1 text-warning"></i><h6 class="mt-2 fw-bold">Contrat PDF immédiat</h6><p class="text-muted small">Téléchargez votre contrat dès la confirmation.</p></div>
+    <div class="col-md-4"><i class="bi bi-shield-check fs-1 text-warning"></i><h6 class="mt-2 fw-bold">Prix transparents</h6><p class="text-muted small">Le total est calculé avant même de réserver.</p></div>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Les plus demandées</h3>
+    <a asp-controller="Cars" asp-action="Index" class="btn btn-outline-dark btn-sm">Tout le catalogue</a>
+</div>
+<div class="row g-4">
+    @foreach (var car in Model)
+    {
+        <div class="col-sm-6 col-lg-4"><partial name="_CarCard" model="car" /></div>
+    }
 </div>

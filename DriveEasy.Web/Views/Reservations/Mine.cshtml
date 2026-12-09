@@ -1,0 +1,54 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Mes réservations";
+}
+
+<h2 class="fw-bold mb-4">Mes réservations</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border text-center py-5">
+        <p class="mb-3">Vous n'avez encore aucune réservation.</p>
+        <a asp-controller="Cars" asp-action="Index" class="btn btn-warning">Voir les voitures</a>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>N°</th><th>Voiture</th><th>Période</th><th>Montant</th><th>Statut</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-muted">DE-@r.Id.ToString("D5")</td>
+                        <td><img src="@r.Car!.ImageOrPlaceholder()" class="thumb me-2" alt="" /> @r.Car!.Brand @r.Car!.Model</td>
+                        <td>@r.StartDate.FrDate() → @r.EndDate.FrDate()<br /><small class="text-muted">@r.Days jour(s)</small></td>
+                        <td>
+                            @r.TotalPrice.Money()
+                            @if (r.Penalty is > 0) { <br /><small class="text-danger">+ @r.Penalty.Money() de pénalité</small> }
+                        </td>
+                        <td><span class="badge @r.Status.BadgeClass()">@r.Status.DisplayName()</span></td>
+                        <td class="text-end">
+                            @if (r.Status is ReservationStatus.Confirmed or ReservationStatus.InProgress or ReservationStatus.Completed)
+                            {
+                                <a asp-action="Contract" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark"><i class="bi bi-file-earmark-pdf"></i> Contrat</a>
+                            }
+                            @if (r.Status is ReservationStatus.Pending or ReservationStatus.Confirmed)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Annuler cette réservation ?');">
+                                    <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

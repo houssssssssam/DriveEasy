@@ -1,0 +1,168 @@
+@model Car
+@{
+    var maxPhotos = DriveEasy.Web.Controllers.AdminCarsController.MaxPhotos;
+    var images = Model.Images.OrderBy(i => i.SortOrder).ToList();
+    var remaining = maxPhotos - images.Count;
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Brand" class="form-label"></label>
+        <input asp-for="Brand" class="form-control" />
+        <span asp-validation-for="Brand" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Model" class="form-label"></label>
+        <input asp-for="Model" class="form-control" />
+        <span asp-validation-for="Model" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Year" class="form-label"></label>
+        <input asp-for="Year" class="form-control" />
+        <span asp-validation-for="Year" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="PlateNumber" class="form-label"></label>
+        <input asp-for="PlateNumber" class="form-control" placeholder="12345-A-1" />
+        <span asp-validation-for="PlateNumber" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="PricePerDay" class="form-label"></label>
+        <input asp-for="PricePerDay" type="number" step="1" min="1" class="form-control" />
+        <span asp-validation-for="PricePerDay" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Seats" class="form-label"></label>
+        <input asp-for="Seats" class="form-control" />
+        <span asp-validation-for="Seats" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<CarCategory>()" class="form-select"></select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Fuel" class="form-label"></label>
+        <select asp-for="Fuel" asp-items="Html.GetEnumSelectList<FuelType>()" class="form-select"></select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Transmission" class="form-label"></label>
+        <select asp-for="Transmission" asp-items="Html.GetEnumSelectList<TransmissionType>()" class="form-select"></select>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Visible dans le catalogue</label>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label fw-semibold mb-1">Photos du véhicule</label>
+        <p class="small text-muted mb-2">Jusqu'à @maxPhotos photos (JPG, PNG, WEBP, 5 Mo max). La première est la photo principale du catalogue.</p>
+
+        <input type="file" name="photos" id="photosInput" multiple accept=".jpg,.jpeg,.png,.webp" class="d-none" data-remaining="@remaining" />
+
+        @if (remaining > 0)
+        {
+            <div id="dropZone" class="drop-zone mb-3">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <div class="fw-semibold mt-2">Glissez vos photos ici</div>
+                <div class="small text-muted">ou <span class="text-decoration-underline">cliquez pour parcourir</span></div>
+            </div>
+        }
+
+        <div class="photo-grid">
+            @foreach (var img in images)
+            {
+                <div class="photo-tile">
+                    <img src="@img.Url" alt="" />
+                    @if (img.SortOrder == 0)
+                    {
+                        <span class="photo-badge"><i class="bi bi-star-fill"></i> Principale</span>
+                    }
+                    <div class="photo-actions">
+                        @if (img.SortOrder != 0)
+                        {
+                            <button type="submit" asp-action="SetMainPhoto" asp-route-id="@img.Id" formnovalidate
+                                    class="btn btn-light btn-sm" title="Définir comme principale"><i class="bi bi-star"></i></button>
+                        }
+                        <button type="submit" asp-action="DeletePhoto" asp-route-id="@img.Id" formnovalidate
+                                class="btn btn-light btn-sm text-danger" title="Supprimer"
+                                onclick="return confirm('Supprimer cette photo ?');"><i class="bi bi-trash"></i></button>
+                    </div>
+                </div>
+            }
+            <div id="newPhotos" class="contents"></div>
+            <div id="emptySlots" class="contents"></div>
+        </div>
+        <span class="text-danger small d-block mt-2">@Html.ValidationMessage("photos")</span>
+    </div>
+</div>
+
+<script>
+    // Glisser-déposer + aperçu des photos, sans rechargement de page
+    (function () {
+        const input = document.getElementById('photosInput');
+        const zone = document.getElementById('dropZone');
+        const newBox = document.getElementById('newPhotos');
+        const emptyBox = document.getElementById('emptySlots');
+        const remaining = parseInt(input.dataset.remaining);
+        const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        let files = [];
+
+        function sync() {
+            const dt = new DataTransfer();
+            files.forEach(f => dt.items.add(f));
+            input.files = dt.files;
+            render();
+        }
+
+        function render() {
+            newBox.innerHTML = '';
+            files.forEach((file, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'photo-tile';
+                tile.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="" />
+                    <span class="photo-badge bg-success text-white">Nouvelle</span>
+                    <div class="photo-actions"><button type="button" class="btn btn-light btn-sm text-danger" title="Retirer"><i class="bi bi-x-lg"></i></button></div>`;
+                tile.querySelector('button').onclick = () => { files.splice(index, 1); sync(); };
+                newBox.appendChild(tile);
+            });
+
+            emptyBox.innerHTML = '';
+            const free = remaining - files.length;
+            for (let i = 0; i < free; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'photo-tile empty';
+                slot.innerHTML = '<i class="bi bi-plus-lg"></i>';
+                slot.onclick = () => input.click();
+                emptyBox.appendChild(slot);
+            }
+            if (zone) zone.classList.toggle('d-none', free <= 0);
+        }
+
+        function addFiles(list) {
+            for (const file of list) {
+                if (files.length >= remaining) { alert('Maximum @maxPhotos photos par voiture.'); break; }
+                if (!allowed.includes(file.type)) { alert(file.name + ' : format non accepté.'); continue; }
+                if (file.size > 5 * 1024 * 1024) { alert(file.name + ' : 5 Mo maximum.'); continue; }
+                files.push(file);
+            }
+            sync();
+        }
+
+        input.addEventListener('change', () => {
+            const picked = Array.from(input.files);
+            addFiles(picked.filter(f => !files.includes(f)));
+        });
+
+        if (zone) {
+            zone.addEventListener('click', () => input.click());
+            ['dragenter', 'dragover'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.add('dragging'); }));
+            ['dragleave', 'drop'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.remove('dragging'); }));
+            zone.addEventListener('drop', ev => addFiles(ev.dataTransfer.files));
+        }
+
+        render();
+    })();
+</script>

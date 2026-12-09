@@ -1,0 +1,46 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Retour du véhicule";
+    var rate = DriveEasy.Web.Services.ReservationService.PenaltyRate;
+}
+<a asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Réservations</a>
+<h2 class="fw-bold my-3">Retour du véhicule</h2>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card card-body shadow-sm">
+            <table class="table table-sm mb-0">
+                <tr><th class="text-muted fw-normal">Réservation</th><td>DE-@Model.Id.ToString("D5")</td></tr>
+                <tr><th class="text-muted fw-normal">Client</th><td>@Model.User?.FullName</td></tr>
+                <tr><th class="text-muted fw-normal">Voiture</th><td>@Model.Car!.Brand @Model.Car.Model (@Model.Car.PlateNumber)</td></tr>
+                <tr><th class="text-muted fw-normal">Retour prévu</th><td>@Model.EndDate.FrDate()</td></tr>
+                <tr><th class="text-muted fw-normal">Prix / jour</th><td>@Model.Car.PricePerDay.Money()</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <form asp-action="Return" asp-route-id="@Model.Id" method="post" class="card card-body shadow-sm">
+            <label class="form-label">Date de retour réelle</label>
+            <input type="date" name="actualReturnDate" id="returnDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            <div class="alert alert-light border mt-3 mb-3" id="penaltyInfo"></div>
+            <button class="btn btn-warning fw-bold">Enregistrer le retour</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const plannedEnd = new Date('@Model.EndDate.ToString("yyyy-MM-dd")');
+        const price = @Model.Car.PricePerDay.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const rate = @rate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const input = document.getElementById('returnDate');
+        function update() {
+            const late = Math.round((new Date(input.value) - plannedEnd) / 86400000);
+            document.getElementById('penaltyInfo').innerHTML = late > 0
+                ? `<span class="text-danger"><b>${late} jour(s) de retard</b> : pénalité de ${(late * price * rate).toLocaleString('fr-FR')} DH</span>`
+                : '<span class="text-success">Retour dans les délais, aucune pénalité.</span>';
+        }
+        input.addEventListener('change', update);
+        update();
+    </script>
+}

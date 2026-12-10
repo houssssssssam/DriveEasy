@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- L'extension C# Dev Kit de VS Code ajoute au build une tâche qui exige .NET 10.
+         Le projet est en .NET 8 : on la désactive, sinon "dotnet run" échoue (MSB4062). -->
+    <EnableProjectDataOnBuild>false</EnableProjectDataOnBuild>
+  </PropertyGroup>
+</Project>

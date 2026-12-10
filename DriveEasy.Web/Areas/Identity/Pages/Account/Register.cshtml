@@ -1,0 +1,96 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+
+<div class="auth-card card shadow-sm overflow-hidden mx-auto my-3">
+    <div class="row g-0">
+        <div class="col-lg-5 auth-side d-none d-lg-flex">
+            <div>
+                <h3 class="fw-bold"><i class="bi bi-car-front-fill text-warning"></i> DriveEasy</h3>
+                <p class="text-white-50 mb-4">Créez votre compte en moins d'une minute.</p>
+                <ul class="list-unstyled auth-points">
+                    <li><i class="bi bi-check2-circle"></i> Plus de 10 véhicules disponibles</li>
+                    <li><i class="bi bi-check2-circle"></i> Prix affichés à l'avance</li>
+                    <li><i class="bi bi-check2-circle"></i> Suivi de vos réservations en ligne</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-7 p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Créer un compte</h2>
+            <p class="text-muted mb-4">Renseignez vos informations pour commencer à réserver.</p>
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Input.FullName" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input asp-for="Input.FullName" class="form-control" placeholder="Prénom Nom" autocomplete="name" />
+                        </div>
+                        <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.PhoneNumber" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="Input.PhoneNumber" class="form-control" placeholder="06 00 00 00 00" autocomplete="tel" />
+                        </div>
+                        <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Input.Email" class="form-control" placeholder="nom@exemple.com" autocomplete="username" />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                            <button type="button" class="btn btn-outline-secondary toggle-password" tabindex="-1"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                        </div>
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-text">6 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial. Exemple : <code>Client@123</code></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-warning w-100 fw-bold py-2 mt-4">Créer mon compte</button>
+            </form>
+
+            <p class="text-center mt-4 mb-0">
+                Déjà inscrit ?
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Se connecter</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.toggle-password').forEach(btn => btn.addEventListener('click', () => {
+            const input = btn.parentElement.querySelector('input');
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        }));
+    </script>
+}

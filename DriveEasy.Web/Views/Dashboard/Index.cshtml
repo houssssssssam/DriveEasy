@@ -23,7 +23,7 @@
     <div class="col-md-3">
         <a asp-controller="AdminReservations" asp-action="Index" asp-route-status="Pending" class="text-decoration-none text-reset">
         <div class="card stat-card shadow-sm @(Model.PendingCount > 0 ? "border-warning" : "")"><div class="card-body d-flex justify-content-between">
-            <div><div class="text-muted small">En attente</div><div class="stat-value">@Model.PendingCount</div>
+            <div><div class="text-muted small">En attente</div><div class="stat-value" data-pending-count>@Model.PendingCount</div>
                  <div class="small text-muted">demande(s) à traiter</div></div>
             <i class="bi bi-hourglass-split stat-icon"></i></div></div></a>
     </div>

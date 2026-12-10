@@ -1,3 +1,4 @@
+using System.Data;
 using DriveEasy.Web.Data;
 using DriveEasy.Web.Models;
 using DriveEasy.Web.Models.Enums;
@@ -31,6 +32,32 @@ public class ReservationService
             start < r.EndDate && end > r.StartDate);
     }
 
+    /// <summary>
+    /// Vérifie la disponibilité et enregistre la réservation dans une même transaction.
+    /// La ligne de la voiture est verrouillée (FOR UPDATE) : si deux clients réservent la même
+    /// voiture en même temps, le second attend la fin du premier avant de vérifier.
+    /// Retourne false si la voiture n'est plus disponible.
+    /// </summary>
+    public async Task<bool> TryCreateAsync(Reservation reservation)
+    {
+        // ReadCommitted : après l'attente du verrou, on voit la réservation du client précédent
+        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+
+        var locked = await _db.Cars
+            .FromSql($"SELECT * FROM Cars WHERE Id = {reservation.CarId} FOR UPDATE")
+            .AsNoTracking()
+            .ToListAsync();
+
+        // Sans commit, la transaction est annulée à la sortie de la méthode
+        if (!locked.Any(c => c.IsActive)) return false;
+        if (!await IsCarAvailableAsync(reservation.CarId, reservation.StartDate, reservation.EndDate)) return false;
+
+        _db.Reservations.Add(reservation);
+        await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return true;
+    }
+
     /// <summary>Voitures actives libres sur toute la période.</summary>
     public IQueryable<Car> AvailableCars(DateTime start, DateTime end) =>
         _db.Cars.Where(c => c.IsActive && !c.Reservations.Any(r =>
@@ -38,6 +65,9 @@ public class ReservationService
              r.Status == ReservationStatus.Confirmed ||
              r.Status == ReservationStatus.InProgress) &&
             start < r.EndDate && end > r.StartDate));
+
+    public Task<int> CountPendingAsync() =>
+        _db.Reservations.CountAsync(r => r.Status == ReservationStatus.Pending);
 
     public static decimal ComputeTotal(DateTime start, DateTime end, decimal pricePerDay) =>
         Math.Max(1, (end.Date - start.Date).Days) * pricePerDay;

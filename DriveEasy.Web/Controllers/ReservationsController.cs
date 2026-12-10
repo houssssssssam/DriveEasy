@@ -16,13 +16,15 @@ public class ReservationsController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly ReservationService _reservations;
+    private readonly ReservationNotifier _notifier;
     private readonly UserManager<ApplicationUser> _userManager;
 
     public ReservationsController(ApplicationDbContext db, ReservationService reservations,
-        UserManager<ApplicationUser> userManager)
+        ReservationNotifier notifier, UserManager<ApplicationUser> userManager)
     {
         _db = db;
         _reservations = reservations;
+        _notifier = notifier;
         _userManager = userManager;
     }
 
@@ -62,17 +64,28 @@ public class ReservationsController : Controller
         if (vm.EndDate.Date <= vm.StartDate.Date)
             ModelState.AddModelError(nameof(vm.EndDate), "La date de fin doit être après la date de début.");
 
-        if (ModelState.IsValid &&
-            !await _reservations.IsCarAvailableAsync(car.Id, vm.StartDate.Date, vm.EndDate.Date))
+        if (!ModelState.IsValid) return View(vm);
+
+        var user = (await _userManager.GetUserAsync(User))!;
+        var reservation = new Reservation
+        {
+            CarId = car.Id,
+            UserId = user.Id,
+            StartDate = vm.StartDate.Date,
+            EndDate = vm.EndDate.Date,
+            TotalPrice = ReservationService.ComputeTotal(vm.StartDate, vm.EndDate, car.PricePerDay),
+            Status = ReservationStatus.Pending
+        };
+
+        // Vérification + enregistrement dans une transaction (évite la double réservation)
+        if (!await _reservations.TryCreateAsync(reservation))
         {
             ModelState.AddModelError(string.Empty,
                 "Cette voiture est déjà réservée sur une partie de cette période. Choisissez d'autres dates.");
+            return View(vm);
         }
 
-        if (!ModelState.IsValid) return View(vm);
-
         // Mise à jour du profil (utilisé dans le contrat)
-        var user = (await _userManager.GetUserAsync(User))!;
         user.FullName = vm.FullName;
         user.PhoneNumber = vm.PhoneNumber;
         user.Cin = vm.Cin;
@@ -84,17 +97,8 @@ public class ReservationsController : Controller
             await _userManager.AddToRoleAsync(user, DbSeeder.ClientRole);
         }
 
-        var reservation = new Reservation
-        {
-            CarId = car.Id,
-            UserId = user.Id,
-            StartDate = vm.StartDate.Date,
-            EndDate = vm.EndDate.Date,
-            TotalPrice = ReservationService.ComputeTotal(vm.StartDate, vm.EndDate, car.PricePerDay),
-            Status = ReservationStatus.Pending
-        };
-        _db.Reservations.Add(reservation);
-        await _db.SaveChangesAsync();
+        // L'admin est prévenu en temps réel
+        await _notifier.ReservationCreatedAsync(reservation, car, user);
 
         TempData["Success"] = $"Réservation envoyée ! Elle est en attente de validation par l'agence.";
         return RedirectToAction(nameof(Mine));

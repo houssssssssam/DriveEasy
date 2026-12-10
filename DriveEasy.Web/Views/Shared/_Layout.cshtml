@@ -1,3 +1,8 @@
+@inject DriveEasy.Web.Services.ReservationService ReservationService
+@{
+    var isAdmin = User.IsInRole(DbSeeder.AdminRole);
+    var pendingCount = isAdmin ? await ReservationService.CountPendingAsync() : 0;
+}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,7 +17,7 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-car-front-fill text-warning"></i> DriveEasy
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
@@ -21,20 +26,20 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Cars" asp-action="Index"><i class="bi bi-grid"></i> Nos voitures</a>
+                            <a class="nav-link" asp-area="" asp-controller="Cars" asp-action="Index"><i class="bi bi-grid"></i> Nos voitures</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true && !User.IsInRole(DbSeeder.AdminRole))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Reservations" asp-action="Mine"><i class="bi bi-calendar-check"></i> Mes réservations</a>
+                                <a class="nav-link" asp-area="" asp-controller="Reservations" asp-action="Mine"><i class="bi bi-calendar-check"></i> Mes réservations</a>
                             </li>
                         }
-                        @if (User.IsInRole(DbSeeder.AdminRole))
+                        @if (isAdmin)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="AdminReservations" asp-action="Index"><i class="bi bi-journal-text"></i> Réservations</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="AdminCars" asp-action="Index"><i class="bi bi-car-front"></i> Parc</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="AdminClients" asp-action="Index"><i class="bi bi-people"></i> Clients</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="AdminReservations" asp-action="Index"><i class="bi bi-journal-text"></i> Réservations <span class="badge rounded-pill bg-danger @(pendingCount == 0 ? "d-none" : "")" data-pending-count>@pendingCount</span></a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="AdminCars" asp-action="Index"><i class="bi bi-car-front"></i> Parc</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="AdminClients" asp-action="Index"><i class="bi bi-people"></i> Clients</a></li>
                         }
                     </ul>
                     <partial name="_LoginPartial" />
@@ -66,9 +71,20 @@
         </div>
     </footer>
 
+    @if (isAdmin)
+    {
+        <div id="adminToasts" class="toast-container position-fixed bottom-0 end-0 p-3" data-hub="@Url.Content("~/hubs/notifications")"
+             data-url="@Url.Action("Index", "AdminReservations", new { area = "", status = ReservationStatus.Pending })"></div>
+    }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (isAdmin)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+        <script src="~/js/admin-notifications.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

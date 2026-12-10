@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using DriveEasy.Web.Data;
+using DriveEasy.Web.Hubs;
 using DriveEasy.Web.Models;
 using DriveEasy.Web.Services;
 using QuestPDF.Infrastructure;
@@ -19,6 +20,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ReservationService>();
+builder.Services.AddScoped<ReservationNotifier>();
+builder.Services.AddSignalR();
 
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -57,5 +60,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

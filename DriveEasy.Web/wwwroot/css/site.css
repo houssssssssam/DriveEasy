@@ -68,3 +68,19 @@ body {
 .photo-actions { position: absolute; top: .4rem; right: .4rem; display: flex; gap: .25rem; opacity: 0; transition: opacity .15s; }
 .photo-tile:hover .photo-actions { opacity: 1; }
 .photo-actions .btn { padding: .1rem .4rem; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+
+/* Pages de connexion / inscription */
+.auth-card { max-width: 980px; border: 0; border-radius: 1rem; }
+.auth-side {
+  background: linear-gradient(160deg, #1f2937 0%, #111827 100%);
+  color: #fff; padding: 3rem 2.5rem; align-items: center;
+}
+.auth-points li { margin-bottom: .8rem; }
+.auth-points i { color: #ffc107; margin-right: .4rem; }
+.demo-box { background: #f8f9fa; border: 1px dashed #ced4da; border-radius: .6rem; padding: .8rem 1rem; }
+
+/* Profil */
+.avatar {
+  width: 84px; height: 84px; border-radius: 50%; background: #212529; color: #ffc107;
+  display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 700;
+}

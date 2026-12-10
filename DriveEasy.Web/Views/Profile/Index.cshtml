@@ -1,0 +1,110 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+    var initials = string.Concat((Model.Info.FullName ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0])));
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body py-4">
+                <div class="avatar mx-auto mb-3">@(string.IsNullOrEmpty(initials) ? "?" : initials)</div>
+                <h4 class="fw-bold mb-0">@Model.Info.FullName</h4>
+                <p class="text-muted mb-2">@Model.Email</p>
+                @if (Model.IsAdmin)
+                {
+                    <span class="badge bg-warning text-dark">Administrateur</span>
+                }
+                else
+                {
+                    <span class="badge bg-dark">Client</span>
+                }
+            </div>
+            @if (!Model.IsAdmin)
+            {
+                <div class="card-footer bg-white">
+                    <div class="row text-center">
+                        <div class="col"><div class="fw-bold fs-5">@Model.ReservationsCount</div><small class="text-muted">Réservations</small></div>
+                        <div class="col"><div class="fw-bold fs-5">@Model.ActiveReservations</div><small class="text-muted">En cours</small></div>
+                        <div class="col"><div class="fw-bold fs-5">@Model.TotalSpent.Money()</div><small class="text-muted">Dépensé</small></div>
+                    </div>
+                </div>
+                <div class="card-body pt-0">
+                    <a asp-controller="Reservations" asp-action="Mine" class="btn btn-outline-dark w-100"><i class="bi bi-calendar-check"></i> Mes réservations</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-1"><i class="bi bi-person-vcard"></i> Informations personnelles</h5>
+                <p class="text-muted small mb-4">Ces informations apparaissent sur vos contrats de location.</p>
+
+                <form asp-action="UpdateInfo" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Info.FullName" class="form-label"></label>
+                            <input asp-for="Info.FullName" class="form-control" />
+                            <span asp-validation-for="Info.FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Info.PhoneNumber" class="form-label"></label>
+                            <input asp-for="Info.PhoneNumber" class="form-control" />
+                            <span asp-validation-for="Info.PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input value="@Model.Email" class="form-control" disabled />
+                            <div class="form-text">L'email sert d'identifiant et ne peut pas être modifié.</div>
+                        </div>
+                        @if (!Model.IsAdmin)
+                        {
+                            <div class="col-md-3">
+                                <label asp-for="Info.Cin" class="form-label"></label>
+                                <input asp-for="Info.Cin" class="form-control" />
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="Info.DrivingLicenseNumber" class="form-label"></label>
+                                <input asp-for="Info.DrivingLicenseNumber" class="form-control" />
+                            </div>
+                        }
+                    </div>
+                    <button class="btn btn-warning fw-bold mt-4">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-1"><i class="bi bi-shield-lock"></i> Mot de passe</h5>
+                <p class="text-muted small mb-4">Choisissez un mot de passe d'au moins 6 caractères avec une majuscule, un chiffre et un caractère spécial.</p>
+
+                <form asp-action="ChangePassword" method="post">
+                    @Html.ValidationMessage("Password", new { @class = "alert alert-danger d-block py-2" })
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Password.CurrentPassword" class="form-label"></label>
+                            <input asp-for="Password.CurrentPassword" class="form-control" autocomplete="current-password" />
+                            <span asp-validation-for="Password.CurrentPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Password.NewPassword" class="form-label"></label>
+                            <input asp-for="Password.NewPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password.NewPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Password.ConfirmPassword" class="form-label"></label>
+                            <input asp-for="Password.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password.ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <button class="btn btn-dark mt-4">Changer le mot de passe</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

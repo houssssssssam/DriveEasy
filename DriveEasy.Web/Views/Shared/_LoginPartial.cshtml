@@ -2,12 +2,12 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-lg-center">
 @if (SignInManager.IsSignedIn(User))
 {
     var user = await UserManager.GetUserAsync(User);
     <li class="nav-item">
-        <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index">
+        <a class="nav-link text-white" asp-controller="Profile" asp-action="Index" asp-area="" title="Mon profil">
             <i class="bi bi-person-circle"></i> @(user?.FullName ?? User.Identity?.Name)
             @if (User.IsInRole(DbSeeder.AdminRole)) { <span class="badge bg-warning text-dark ms-1">Admin</span> }
         </a>
@@ -21,6 +21,6 @@
 else
 {
     <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Inscription</a></li>
-    <li class="nav-item"><a class="btn btn-warning btn-sm ms-lg-2 mt-1" asp-area="Identity" asp-page="/Account/Login">Connexion</a></li>
+    <li class="nav-item"><a class="btn btn-warning btn-sm ms-lg-2 mt-1 mt-lg-0" asp-area="Identity" asp-page="/Account/Login">Connexion</a></li>
 }
 </ul>
